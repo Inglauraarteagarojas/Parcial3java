@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Java Cohete — Meta Quest 3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0614;--card:#120d1e;--card2:#181028;--border:#2a1a4a;
+  --text:#ede8f8;--muted:#6a4a8a;
+  --green:#22c55e;--red:#ef4444;--blue:#818cf8;--amber:#f59e0b;
+  --purple:#a855f7;--pink:#ec4899;--rocket:#e2423a;
+  --vbh:70px;--vfont:1.08rem;--vr:14px;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+body{display:flex;flex-direction:column;}
+.hdr{background:#07030f;border-bottom:1px solid var(--border);padding:.6rem 1.4rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-title{font-size:.92rem;font-weight:700;letter-spacing:.04em;color:#c4b5fd;}
+.hdr-title span{color:#f9a8d4;margin-left:6px;font-size:.78rem;}
+.hdr-r{display:flex;align-items:center;gap:9px;}
+.badge{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.4);color:#c4b5fd;font-size:.65rem;font-weight:800;padding:3px 11px;border-radius:99px;letter-spacing:.05em;}
+#xr-btn{background:var(--purple);color:#fff;border:none;border-radius:9px;padding:7px 16px;font-size:.82rem;font-weight:800;cursor:pointer;display:none;}
+.layout{display:grid;grid-template-columns:1fr 300px;flex:1;overflow:hidden;}
+.ecol{overflow-y:auto;padding:1.1rem 1.5rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.prog-row{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:.35rem;}
+.prog-bg{background:var(--card2);border-radius:99px;height:5px;margin-bottom:1rem;}
+.prog-fill{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--rocket),var(--purple));transition:width .4s;}
+.tag{display:inline-flex;align-items:center;font-size:.65rem;font-weight:800;padding:3px 11px;border-radius:99px;margin-bottom:.55rem;text-transform:uppercase;letter-spacing:.04em;}
+.tj{background:rgba(168,85,247,.15);color:#c4b5fd;}
+.th2{background:rgba(236,72,153,.15);color:#f9a8d4;}
+.tm{background:rgba(129,140,248,.15);color:#a5b4fc;}
+.tc{background:rgba(34,197,94,.15);color:#86efac;}
+.to{background:rgba(239,68,68,.15);color:#fca5a5;}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:var(--vr);padding:1rem 1.2rem;margin-bottom:.85rem;}
+.qnum{font-size:.7rem;color:var(--muted);margin-bottom:.2rem;}
+.qtxt{font-size:var(--vfont);font-weight:500;line-height:1.58;margin-bottom:.85rem;}
+pre{font-family:'Cascadia Code','Fira Code',monospace;font-size:.75rem;background:#04020a;border:1px solid var(--border);border-radius:9px;padding:.7rem .9rem;overflow-x:auto;line-height:1.6;margin-bottom:.85rem;color:#c4b5fd;white-space:pre;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.obtn{background:var(--card2);border:2px solid var(--border);border-radius:var(--vr);min-height:var(--vbh);padding:0 1.1rem;text-align:left;cursor:pointer;font-size:var(--vfont);color:var(--text);transition:border-color .15s,background .15s;width:100%;line-height:1.45;display:flex;align-items:center;gap:12px;}
+.ol{width:36px;height:36px;border-radius:50%;background:rgba(168,85,247,.12);border:2px solid rgba(168,85,247,.3);color:var(--purple);font-size:.95rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.obtn:hover:not(:disabled),.obtn.vr-focus{border-color:var(--purple);background:rgba(168,85,247,.08);outline:none;}
+.obtn.vr-focus .ol{background:var(--purple);color:#fff;border-color:var(--purple);}
+.obtn.correct{background:rgba(34,197,94,.1);border-color:var(--green);}
+.obtn.correct .ol{background:var(--green);color:#fff;border-color:var(--green);}
+.obtn.wrong{background:rgba(239,68,68,.1);border-color:var(--red);}
+.obtn.wrong .ol{background:var(--red);color:#fff;border-color:var(--red);}
+.obtn:disabled{cursor:default;}
+.expl{display:none;margin-top:.65rem;padding:.7rem .9rem;background:rgba(34,197,94,.07);border-left:4px solid var(--green);border-radius:0 8px 8px 0;font-size:.85rem;color:#86efac;line-height:1.55;}
+.expl.show{display:block;}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;gap:10px;}
+.nbtn{background:var(--card2);border:2px solid var(--border);border-radius:var(--vr);min-height:56px;padding:0 1.2rem;font-size:.95rem;cursor:pointer;color:var(--text);font-weight:600;display:flex;align-items:center;gap:8px;transition:all .15s;}
+.nbtn:hover,.nbtn.vr-focus{border-color:var(--purple);outline:none;}
+.nbtn.pri{background:var(--purple);border-color:#7e22ce;color:#fff;font-weight:800;}
+.nbtn.pri:hover{background:#c084fc;color:#04020a;}
+.nbtn:disabled{opacity:.25;cursor:default;}
+.hints{display:flex;gap:7px;flex-wrap:wrap;margin-top:.8rem;}
+.hc{background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.2);border-radius:7px;padding:4px 9px;font-size:.67rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.hk{background:rgba(168,85,247,.2);color:var(--purple);border-radius:4px;padding:1px 6px;font-weight:800;font-size:.64rem;}
+.fnum{font-size:3rem;font-weight:700;text-align:center;background:linear-gradient(135deg,var(--rocket),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.fsub{font-size:.85rem;color:var(--muted);text-align:center;margin:.35rem 0 .7rem;}
+.fbadge{display:inline-block;padding:.38rem 1.1rem;border-radius:99px;font-size:.82rem;font-weight:800;}
+.fa{background:rgba(34,197,94,.15);color:#86efac;border:1px solid var(--green);}
+.fb{background:rgba(168,85,247,.15);color:#c4b5fd;border:1px solid var(--purple);}
+.fc{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid var(--amber);}
+.fd{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid var(--red);}
+.ri{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:.6rem .95rem;margin-bottom:.4rem;font-size:.82rem;display:flex;gap:9px;align-items:flex-start;}
+.ric{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;flex-shrink:0;margin-top:2px;}
+.rok{background:var(--green);color:#fff;}.rno{background:var(--red);color:#fff;}.rsk{background:var(--muted);color:#fff;}
+/* ROCKET PANEL */
+.rcol{background:#05020e;border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative;}
+.scene-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:240px;}
+.stars-bg{position:absolute;inset:0;pointer-events:none;}
+.scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(168,85,247,.02) 3px,rgba(168,85,247,.02) 4px);}
+.hud{position:absolute;inset:8px;border:1px solid rgba(168,85,247,.12);border-radius:10px;pointer-events:none;z-index:2;}
+.hud::before,.hud::after{content:'';position:absolute;width:16px;height:16px;border-color:var(--purple);border-style:solid;opacity:.4;}
+.hud::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}
+.hud::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}
+.hud-lb{position:absolute;bottom:10px;left:12px;font-size:.58rem;color:rgba(168,85,247,.45);letter-spacing:.1em;font-family:monospace;}
+.hud-sc{position:absolute;top:10px;right:12px;font-size:.62rem;color:rgba(168,85,247,.45);font-family:monospace;}
+/* ROCKET CSS */
+.stage-r{perspective:600px;perspective-origin:50% 40%;}
+.rkt-root{transform-style:preserve-3d;animation:spinR 6s linear infinite;position:relative;}
+@keyframes spinR{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.rpart{position:absolute;transform-style:preserve-3d;transition:opacity .65s,transform .8s cubic-bezier(.34,1.56,.64,1);}
+.rpart.hidden{opacity:.07;transform:translateY(-26px) scale(.55);}
+.rpart.visible{opacity:1;transform:none;}
+.ant-s{position:absolute;width:3px;height:22px;background:#aabbcc;border-radius:2px;left:50%;transform:translateX(-50%);top:-22px;}
+.ant-b{position:absolute;width:9px;height:9px;border-radius:50%;background:#ff2200;box-shadow:0 0 9px #ff4400;left:50%;transform:translateX(-50%);top:-29px;}
+.nose{width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:70px solid var(--rocket);position:absolute;left:50%;transform:translateX(-50%);top:-70px;}
+.bcyl{width:56px;height:130px;background:linear-gradient(90deg,#b0c8e8 0%,#d8eaf8 40%,#b0c8e8 100%);border-radius:4px;position:absolute;left:50%;transform:translateX(-50%);}
+.wm{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#99ddff,#1a66aa);border:2px solid #60a5fa;position:absolute;left:50%;transform:translateX(-50%);top:28px;}
+.ws{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#77ccff,#1a55aa);border:1.5px solid #60a5fa;position:absolute;left:50%;transform:translateX(-50%);top:60px;}
+.wgl{width:0;height:0;border-right:36px solid #7c3aed;border-top:20px solid transparent;border-bottom:36px solid transparent;left:-36px;position:absolute;top:80px;}
+.wgr{width:0;height:0;border-left:36px solid #7c3aed;border-top:20px solid transparent;border-bottom:36px solid transparent;right:-36px;position:absolute;top:80px;}
+.eng{width:52px;height:28px;background:linear-gradient(180deg,#556677,#334455);border-radius:0 0 6px 6px;position:absolute;left:50%;transform:translateX(-50%);top:130px;}
+.nzl{width:38px;height:18px;background:linear-gradient(180deg,#445566,#223344);border-radius:0 0 8px 8px;position:absolute;left:50%;transform:translateX(-50%);top:154px;}
+.flw{position:absolute;left:50%;transform:translateX(-50%);top:170px;display:flex;gap:4px;}
+.fl{width:10px;border-radius:50% 50% 20% 20%;animation:flk .4s ease-in-out infinite alternate;}
+.f1{height:28px;background:linear-gradient(#ffdd00,#ff6600,transparent);}
+.f2{height:38px;background:linear-gradient(#ffee44,#ff4400,transparent);animation-delay:.1s;}
+.f3{height:22px;background:linear-gradient(#ffcc00,#ff8800,transparent);animation-delay:.2s;}
+.f4{height:32px;background:linear-gradient(#ffee55,#ff5500,transparent);animation-delay:.05s;}
+.f5{height:20px;background:linear-gradient(#ffdd22,#ff7700,transparent);animation-delay:.15s;}
+@keyframes flk{from{transform:scaleY(1)}to{transform:scaleY(1.2) scaleX(.85)}}
+/* MATRIX ORBIT MAP */
+.map-wrap{padding:.58rem .85rem;border-top:1px solid var(--border);background:#05020e;}
+.map-title{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.45rem;display:flex;justify-content:space-between;}
+.map-title span{color:var(--purple);font-family:monospace;}
+.matrix-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:.5rem;}
+.cell{width:100%;aspect-ratio:1;border-radius:3px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.5rem;color:var(--muted);transition:all .3s;}
+.cell.rocket{background:rgba(168,85,247,.3);border-color:var(--purple);color:var(--purple);font-size:.72rem;font-weight:800;}
+.cell.visited{background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);}
+.cell.obstacle{background:rgba(239,68,68,.18);border-color:var(--red);}
+.move-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:80px;margin:0 auto;}
+.mv{background:var(--card2);border:1px solid var(--border);border-radius:7px;height:28px;cursor:pointer;color:var(--text);font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.mv:hover,.mv.vr-focus{background:rgba(168,85,247,.18);border-color:var(--purple);}
+.mv.center{grid-column:2;background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.3);}
+.plist{padding:.5rem .85rem;border-top:1px solid var(--border);}
+.ptitle{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.35rem;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.pchip{display:flex;align-items:center;gap:4px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);font-size:.62rem;color:var(--muted);background:var(--card);transition:all .3s;}
+.pchip.on{color:#c4b5fd;border-color:var(--purple);background:rgba(168,85,247,.09);}
+.pdot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background .3s;}
+.pchip.on .pdot{background:var(--purple);}
+.sstrip{display:flex;justify-content:space-between;padding:.42rem .85rem;border-top:1px solid var(--border);font-size:.76rem;}
+.sstrip span{color:var(--muted);}.sstrip strong{color:var(--text);}
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;font-size:.78rem;font-weight:800;padding:.35rem 1.1rem;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:100;}
+.toast.show{opacity:1;}
+#vr-info{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+#vr-info h2{font-size:1.3rem;color:var(--purple);}
+#vr-info p{font-size:.85rem;color:var(--muted);text-align:center;max-width:380px;}
+.vic{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+.vic-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;text-align:center;}
+.vic-card h3{font-size:.78rem;color:var(--purple);margin-bottom:.3rem;}
+.vic-card p{font-size:.72rem;color:var(--muted);line-height:1.5;}
+@media(max-width:720px){.layout{grid-template-columns:1fr;grid-template-rows:1fr 300px;}.rcol{border-left:none;border-top:1px solid var(--border);}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-title">Java — Clase Cohete <span>JOptionPane · Herencia · Matrices · Condicionales</span></div>
+  <div class="hdr-r">
+    <span class="badge">META QUEST 3</span>
+    <button id="xr-btn" onclick="enterVR()">Entrar en VR</button>
+  </div>
+</header>
+<div id="start-screen" style="position:fixed;inset:0;z-index:300;background:rgba(3,2,10,.96);display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:min(560px,92vw);background:#12081f;border:1px solid #3b1a6a;border-radius:18px;padding:22px;color:#eef2ff;box-shadow:0 20px 60px rgba(0,0,0,.4);">
+    <div style="font-size:1.25rem;font-weight:800;color:#c4b5fd;margin-bottom:6px;">Ingreso al examen — Cohete Java Quest 3</div>
+    <div style="font-size:.9rem;color:#a1a1aa;line-height:1.5;margin-bottom:16px;">Ingresa código, nombre y apellido. El código debe ser entero y cada estudiante tiene un solo intento en este HTML.</div>
+    <div style="display:grid;gap:10px;">
+      <input id="studentCode" class="inp" placeholder="Código del estudiante" inputmode="numeric" style="width:100%;padding:14px 16px;border-radius:12px;border:1px solid #4c1d95;background:#0a0613;color:#fff;font-size:1rem;"/>
+      <input id="studentName" class="inp" placeholder="Nombre" style="width:100%;padding:14px 16px;border-radius:12px;border:1px solid #4c1d95;background:#0a0613;color:#fff;font-size:1rem;"/>
+      <input id="studentLast" class="inp" placeholder="Apellido" style="width:100%;padding:14px 16px;border-radius:12px;border:1px solid #4c1d95;background:#0a0613;color:#fff;font-size:1rem;"/>
+      <div id="startMsg" style="min-height:22px;font-size:.88rem;color:#fca5a5;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="nbtn pri" onclick="startExam()">Ingresar</button>
+        <button class="nbtn" onclick="downloadFirebaseCSV()">Descargar base CSV</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="studentBadge" style="position:fixed;top:74px;right:14px;z-index:120;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.35);color:#ddd6fe;padding:7px 12px;border-radius:999px;font-size:.78rem;font-weight:700;"></div>
+
+<div class="toast" id="toast"></div>
+<div id="vr-info">
+  <h2>Modo VR — Cohete Java</h2>
+  <p>Controla el examen y mueve el cohete en la órbita con los mandos</p>
+  <div class="vic">
+    <div class="vic-card"><h3>Joystick izq. ↕</h3><p>Navegar opciones</p></div>
+    <div class="vic-card"><h3>Trigger der.</h3><p>Seleccionar opción</p></div>
+    <div class="vic-card"><h3>Joystick der.</h3><p>Mover cohete en órbita</p></div>
+    <div class="vic-card"><h3>A / B</h3><p>Siguiente / Anterior</p></div>
+  </div>
+  <button class="nbtn pri" style="margin-top:8px" onclick="document.getElementById('vr-info').style.display='none'">Continuar</button>
+</div>
+<div class="layout">
+  <div class="ecol">
+    <div class="prog-row"><span id="plbl">Pregunta 1 de 14</span><span id="ppct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
+    <div id="qview"></div>
+    <div id="fview" style="display:none"></div>
+    <div class="hints">
+      <div class="hc"><span class="hk">↕ JoyL</span>opciones</div>
+      <div class="hc"><span class="hk">Trigger</span>seleccionar</div>
+      <div class="hc"><span class="hk">JoyR</span>mover cohete</div>
+      <div class="hc"><span class="hk">A/B</span>sig/ant</div>
+    </div>
+  </div>
+  <div class="rcol">
+    <div class="scene-wrap">
+      <div class="stars-bg" id="stars"></div>
+      <div class="scanlines"></div>
+      <div class="hud"><div class="hud-lb">COHETE-JAVA // POO</div><div class="hud-sc" id="hudsc">0/14</div></div>
+      <div class="stage-r">
+        <div class="rkt-root" style="position:relative;width:56px;height:200px;margin-bottom:10px;">
+          <div class="rpart hidden" id="rp-ant" style="position:absolute;left:0;top:0;width:56px;"><div class="ant-s"></div><div class="ant-b"></div></div>
+          <div class="rpart hidden" id="rp-nose" style="position:absolute;left:0;top:0;width:56px;"><div class="nose"></div></div>
+          <div class="rpart hidden" id="rp-body" style="position:absolute;left:0;top:0;width:56px;"><div class="bcyl"></div></div>
+          <div class="rpart hidden" id="rp-win" style="position:absolute;left:0;top:0;width:56px;"><div class="wm"></div><div class="ws"></div></div>
+          <div class="rpart hidden" id="rp-wings" style="position:absolute;left:0;top:0;width:56px;"><div class="wgl"></div><div class="wgr"></div></div>
+          <div class="rpart hidden" id="rp-eng" style="position:absolute;left:0;top:0;width:56px;"><div class="eng"></div><div class="nzl"></div></div>
+          <div class="rpart hidden" id="rp-flames" style="position:absolute;left:0;top:0;width:56px;"><div class="flw"><div class="fl f1"></div><div class="fl f2"></div><div class="fl f3"></div><div class="fl f4"></div><div class="fl f5"></div></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="display:flex;gap:20px;"><div style="width:3px;height:16px;background:#2a1a4a;border-radius:2px;"></div><div style="width:3px;height:16px;background:#2a1a4a;border-radius:2px;"></div><div style="width:3px;height:16px;background:#2a1a4a;border-radius:2px;"></div></div>
+          <div style="width:90px;height:10px;background:linear-gradient(#3b1a6a,#1a0a3a);border-radius:3px;margin-top:0;"></div>
+        </div>
+      </div>
+    </div>
+    <!-- MATRIX ORBIT -->
+    <div class="map-wrap">
+      <div class="map-title">Órbita espacial <span id="pos-lbl">pos:[0,0]</span></div>
+      <div class="matrix-grid" id="matrix"></div>
+      <div class="move-btns">
+        <div></div><div class="mv" onclick="moveRocket(-1,0)">↑</div><div></div>
+        <div class="mv" onclick="moveRocket(0,-1)">←</div>
+        <div class="mv center">★</div>
+        <div class="mv" onclick="moveRocket(0,1)">→</div>
+        <div></div><div class="mv" onclick="moveRocket(1,0)">↓</div><div></div>
+      </div>
+    </div>
+    <div class="plist">
+      <div class="ptitle">Cohete en construcción</div>
+      <div class="pgrid" id="pchips"></div>
+    </div>
+    <div class="sstrip"><span>Correctas:</span><strong id="scorenum">0 / 14</strong></div>
+  </div>
+</div>
+<script>
+const EXAM_ID="cohete_java_quest3";
+const EXAM_LABEL="Java Cohete";
+const FIREBASE_BASE="https://parcial-9f9b4-default-rtdb.europe-west1.firebasedatabase.app";
+let student=null,attemptLocked=false,examStarted=false,finalized=false,focusIdx=0;
+(function(){const s=document.getElementById('stars');if(!s)return;for(let i=0;i<55;i++){const d=document.createElement('div');const sz=Math.random()*2+.5;d.style.cssText='position:absolute;border-radius:50%;background:'+(Math.random()>.6?'#a855f7':'#fff')+';width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;opacity:'+(Math.random()*.4+.1);s.appendChild(d);}})();
+const ROWS=4,COLS=8; let rocketPos=[0,0]; const obstacles=[[0,4],[1,2],[2,6],[3,3],[1,7]]; const visited=new Set();
+function initMatrix(){const g=document.getElementById('matrix');g.innerHTML='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const cell=document.createElement('div');cell.className='cell';cell.id='cell-'+r+'-'+c;const isObs=obstacles.some(o=>o[0]===r&&o[1]===c);if(isObs)cell.classList.add('obstacle');cell.textContent=isObs?'X':'';g.appendChild(cell);}renderRocket();}
+function renderRocket(){document.querySelectorAll('.cell').forEach(c=>{if(!c.classList.contains('obstacle'))c.classList.remove('rocket');c.textContent=c.classList.contains('obstacle')?'X':'';});visited.forEach(k=>{const [r,c]=k.split(',').map(Number);const el=document.getElementById('cell-'+r+'-'+c);if(el&&!el.classList.contains('obstacle'))el.classList.add('visited');});const el=document.getElementById('cell-'+rocketPos[0]+'-'+rocketPos[1]);if(el){el.classList.add('rocket');el.textContent='🚀';}document.getElementById('pos-lbl').textContent='pos:['+rocketPos[0]+','+rocketPos[1]+']';}
+function moveRocket(dr,dc){if(!examStarted)return;const nr=rocketPos[0]+dr,nc=rocketPos[1]+dc;if(nr<0||nr>=ROWS||nc<0||nc>=COLS)return;const isObs=obstacles.some(o=>o[0]===nr&&o[1]===nc);if(isObs){showToast('¡Asteroide! El cohete no puede pasar');return;}visited.add(rocketPos[0]+','+rocketPos[1]);rocketPos=[nr,nc];renderRocket();}
+const QUESTION_POOL = [{"tag": "POO", "tc": "tj", "text": "En POO, ¿qué representa una clase llamada Cohete?", "code": "class Cohete {\n String nombre;\n int energia;\n}", "opts": ["Un objeto ya creado en memoria", "Un molde para crear objetos con atributos y métodos", "Un paquete obligatorio de Java", "Una matriz bidimensional"], "ok": 1, "expl": "La clase Cohete funciona como molde o plantilla para crear objetos."}, {"tag": "Constructor", "tc": "tj", "text": "¿Cuál es el constructor correcto para inicializar nombre y energía en Cohete?", "code": "class Cohete {\n private String nombre;\n private int energia;\n // completar\n}", "opts": ["public void Cohete(String nombre, int energia) { this.nombre = nombre; this.energia = energia; }", "public Cohete(String nombre, int energia) { this.nombre = nombre; this.energia = energia; }", "public Cohete constructor(String nombre, int energia) { nombre = this.nombre; energia = this.energia; }", "Cohete(nombre, energia);"], "ok": 1, "expl": "El constructor no lleva tipo de retorno y tiene el mismo nombre de la clase."}, {"tag": "Get/Set", "tc": "to", "text": "¿Qué bloque define bien get y set para el atributo velocidad de Cohete?", "code": "class Cohete {\n private double velocidad;\n // completar\n}", "opts": ["double getVelocidad(){return velocidad;} void setVelocidad(double velocidad){this.velocidad=velocidad;}", "public void getVelocidad(){ return velocidad; } public double setVelocidad(double v){ velocidad=v; }", "getVelocidad => velocidad; setVelocidad => velocidad", "public double velocidad(){return velocidad;} public void velocidad(double v){velocidad=v;}"], "ok": 0, "expl": "El getter devuelve el valor y el setter lo actualiza usando this cuando conviene."}, {"tag": "JOptionPane", "tc": "tj", "text": "¿Cómo se pide al usuario el nombre del cohete con JOptionPane?", "code": "import javax.swing.JOptionPane;\nString nombre;\n// completar", "opts": ["nombre = System.in.readLine();", "nombre = JOptionPane.showInputDialog(\"Nombre del cohete:\");", "JOptionPane.showMessageDialog(null, nombre);", "nombre = Scanner.nextLine();"], "ok": 1, "expl": "showInputDialog permite capturar el dato digitado por el usuario."}, {"tag": "JOptionPane", "tc": "tj", "text": "¿Cómo se muestra un mensaje con el estado del cohete sin usar toString?", "code": "String nombre = \"Neo\";\nint energia = 80;\n// mostrar mensaje", "opts": ["JOptionPane.showMessageDialog(null, \"Cohete: \" + nombre + \" - Energía: \" + energia);", "JOptionPane.showInputDialog(null, energia);", "System.in.println(nombre);", "JOptionPane.showConfirmDialog(nombre + energia);"], "ok": 0, "expl": "Aquí se arma el texto manualmente y se muestra con showMessageDialog, sin usar toString."}, {"tag": "Herencia", "tc": "th2", "text": "¿Cómo se declara que CoheteCarga hereda de Cohete?", "code": "class Cohete {\n String nombre;\n}", "opts": ["class CoheteCarga implements Cohete { }", "class CoheteCarga extends Cohete { }", "class CoheteCarga : Cohete { }", "class CoheteCarga inherits Cohete { }"], "ok": 1, "expl": "En Java la herencia entre clases se declara con extends."}, {"tag": "Herencia", "tc": "th2", "text": "¿Qué línea llama al constructor de la clase padre Cohete?", "code": "class Cohete {\n Cohete(String nombre) { }\n}\nclass CoheteCarga extends Cohete {\n CoheteCarga(String nombre, int nivel) {\n  // primera línea\n }\n}", "opts": ["Cohete(nombre);", "parent(nombre);", "super(nombre);", "this(nombre);"], "ok": 2, "expl": "super(...) invoca el constructor de la clase padre."}, {"tag": "Herencia", "tc": "th2", "text": "¿Cuál método sobreescribe correctamente mover() en CoheteExploracion?", "code": "class Cohete {\n public void mover() { System.out.println(\"Base\"); }\n}\nclass CoheteExploracion extends Cohete {\n // completar\n}", "opts": ["override public void mover(){ System.out.println(\"Hijo\"); }", "@Override public void mover(){ System.out.println(\"Hijo\"); }", "public void mover() override { System.out.println(\"Hijo\"); }", "redefine mover(){ System.out.println(\"Hijo\"); }"], "ok": 1, "expl": "La forma válida en Java usa la misma firma; @Override es la anotación adecuada."}, {"tag": "Funciones de valor", "tc": "tc", "text": "Una función de valor debe devolver el costo total del cohete. ¿Cuál es correcta?", "code": "class Cohete {\n private double costoBase;\n private double impuesto;\n public double calcularValor() {\n   // completar\n }\n}", "opts": ["return costoBase + impuesto;", "System.out.println(costoBase + impuesto);", "double total = costoBase + impuesto;", "calcularValor = costoBase + impuesto;"], "ok": 0, "expl": "Una función de valor retorna un dato; no solo lo imprime."}, {"tag": "Funciones de valor", "tc": "tc", "text": "Si una matriz guarda distancias recorridas por el cohete, ¿qué función devuelve la suma total?", "code": "public static int total(int[][] matriz){\n int suma = 0;\n for(int i=0;i<matriz.length;i++){\n  for(int j=0;j<matriz[i].length;j++){\n   // completar\n  }\n }\n return suma;\n}", "opts": ["suma = matriz[i][j];", "suma += matriz[i][j];", "matriz[i][j] += suma;", "return matriz[i][j];"], "ok": 1, "expl": "Para acumular valores en una función de valor se usa += dentro del recorrido."}, {"tag": "Matrices", "tc": "tm", "text": "¿Cómo se declara una matriz de 4 filas y 3 columnas para posiciones del cohete?", "code": "// completar", "opts": ["int matriz[4][3] = new int();", "int[][] matriz = new int[4][3];", "int[4,3] matriz = new int[][];", "matrix<int> matriz = new matrix(4,3);"], "ok": 1, "expl": "En Java una matriz bidimensional se declara con tipo[][] y tamaño [filas][columnas]."}, {"tag": "Matrices", "tc": "tm", "text": "¿Qué condición recorre correctamente todas las columnas de una fila en una matriz del cohete?", "code": "for(int i=0; i<matriz.length; i++){\n for(int j=0; ___; j++){\n   System.out.println(matriz[i][j]);\n }\n}", "opts": ["j < matriz.length", "j < matriz[i].length", "j <= matriz[i].length", "j < i.length"], "ok": 1, "expl": "Cada fila puede tener su propio tamaño, por eso se usa matriz[i].length."}, {"tag": "Matrices", "tc": "tm", "text": "El piloto quiere mover el cohete en una matriz. Si la posición actual es [f][c], ¿cómo se mueve una casilla a la derecha?", "code": "// posición actual: fila y columna", "opts": ["fila = fila + 1;", "columna = columna + 1;", "fila = columna + 1;", "columna = fila + 1;"], "ok": 1, "expl": "Mover a la derecha implica aumentar la columna."}, {"tag": "Contraposición", "tc": "tc", "text": "Movimiento en contraposición: si 'subir' es fila = fila - 1, ¿cuál es el movimiento contrario?", "code": "// completar", "opts": ["fila = fila - 1;", "columna = columna + 1;", "fila = fila + 1;", "columna = columna - 1;"], "ok": 2, "expl": "La operación opuesta de subir una fila es bajar una fila: fila + 1."}, {"tag": "Condicionales", "tc": "tc", "text": "¿Qué condicional permite activar el cohete solo si energía >= 50 y estado == 'LISTO'?", "code": "int energia = 70;\nString estado = \"LISTO\";\n// completar", "opts": ["if(energia >= 50 && estado.equals(\"LISTO\")){ activar(); }", "if energia >= 50 and estado == LISTO { activar(); }", "if(energia >= 50 || estado == \"LISTO\"){ activar(); }", "when(energia >= 50 && estado.equals(\"LISTO\")){ activar(); }"], "ok": 0, "expl": "Se necesita AND lógico y comparar String con equals."}, {"tag": "Condicionales", "tc": "tc", "text": "¿Cuál operador ternario asigna 'Apto' o 'No apto' según la batería del cohete?", "code": "int bateria = 45;\nString estado = ___;", "opts": ["bateria >= 50 ? \"Apto\" : \"No apto\"", "if(bateria >= 50) \"Apto\" else \"No apto\"", "bateria >= 50 then \"Apto\" : \"No apto\"", "bateria >= 50 => \"Apto\" : \"No apto\""], "ok": 0, "expl": "La sintaxis del ternario en Java es condición ? valor1 : valor2."}, {"tag": "JOptionPane", "tc": "tj", "text": "¿Cómo se convierte a entero un dato ingresado con JOptionPane para la capacidad del cohete?", "code": "String dato = JOptionPane.showInputDialog(\"Capacidad:\");\n// completar", "opts": ["int capacidad = dato;", "int capacidad = Integer.parseInt(dato);", "int capacidad = Double.parseDouble(dato);", "int capacidad = (int) dato;"], "ok": 1, "expl": "Integer.parseInt convierte de String a int."}, {"tag": "POO", "tc": "tj", "text": "¿Cuál opción crea correctamente un objeto de la clase Cohete?", "code": "class Cohete {\n public Cohete(String nombre) { }\n}\n// en main", "opts": ["Cohete obj = new Cohete(\"Neo\");", "new Cohete obj(\"Neo\");", "Cohete.obj = new Cohete;", "object Cohete = Cohete(\"Neo\");"], "ok": 0, "expl": "Se declara una referencia del tipo de la clase y luego se instancia con new."}, {"tag": "Funciones de valor", "tc": "tc", "text": "Sin usar toString, ¿qué método devuelve una ficha textual del cohete para luego mostrarla con JOptionPane?", "code": "class Cohete {\n String nombre;\n int nivel;\n public String ficha() {\n  // completar\n }\n}", "opts": ["return nombre + \" - nivel: \" + nivel;", "System.out.println(nombre + nivel);", "JOptionPane.showMessageDialog(null, nombre);", "ficha = nombre + nivel;"], "ok": 0, "expl": "La función devuelve un String armado manualmente y luego puede ser usado donde se necesite."}, {"tag": "Matrices", "tc": "tm", "text": "En una matriz, si la fila representa posición vertical y la columna posición horizontal, ¿qué cambio corresponde a mover el cohete a la izquierda?", "code": "// posición actual [fila][columna]", "opts": ["fila--;", "columna--;", "fila++;", "columna++;"], "ok": 1, "expl": "Mover a la izquierda disminuye la columna."}];
+function shuffleArray(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffleQuestion(q){const opts=q.opts.map((text,idx)=>({text,idx}));const shuffled=shuffleArray(opts);return {...q, opts: shuffled.map(o=>o.text), ok: shuffled.findIndex(o=>o.idx===q.ok)};}
+const Qs = shuffleArray(QUESTION_POOL).slice(0,14).map(shuffleQuestion);
+
+const N=Qs.length; let cur=0,answers=new Array(N).fill(null);
+const PARTS=[{id:'rp-ant',label:'Antena',qIdx:0},{id:'rp-nose',label:'Nariz',qIdx:2},{id:'rp-body',label:'Cuerpo',qIdx:4},{id:'rp-win',label:'Ventanas',qIdx:6},{id:'rp-wings',label:'Aletas',qIdx:8},{id:'rp-eng',label:'Motor',qIdx:10},{id:'rp-flames',label:'Propulsión',qIdx:12}];
+function unlockPart(id,label){const el=document.getElementById(id);if(el){el.classList.remove('hidden');el.classList.add('visible');}const chip=document.getElementById('chip-'+id);if(chip)chip.classList.add('on');showToast('Pieza desbloqueada: '+label);}
+function buildChips(){document.getElementById('pchips').innerHTML=PARTS.map(p=>`<div class="pchip" id="chip-${p.id}"><span class="pdot"></span>${p.label}</div>`).join('');}
+function esc(s){return String(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function answerLetter(i){return i===null||i===undefined?'':'ABCD'[i]||'';}
+function calculateGrade(correct){return Math.round(((correct/N)*5)*100)/100;}
+function updateScore(){const c=answers.filter((a,i)=>a===Qs[i].ok).length;document.getElementById('scorenum').textContent=c+' / '+N;document.getElementById('hudsc').textContent=c+'/'+N;return c;}
+function currentTimestamp(){return new Date().toISOString();}
+function safeKey(v){return String(v).replace(/[^a-zA-Z0-9_-]/g,'_');}
+async function firebaseGet(path){const r=await fetch(FIREBASE_BASE+path+'.json');if(!r.ok)throw new Error('No fue posible consultar Firebase');return await r.json();}
+async function firebasePut(path,data){const r=await fetch(FIREBASE_BASE+path+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('No fue posible escribir en Firebase');return await r.json();}
+async function firebasePatch(path,data){const r=await fetch(FIREBASE_BASE+path+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('No fue posible actualizar Firebase');return await r.json();}
+function buildAttemptPayload(status='started'){const correct=updateScore();return {examId:EXAM_ID,examLabel:EXAM_LABEL,studentCode:student.code,studentName:student.name,studentLastName:student.lastName,studentFullName:student.fullName,status,startedAt:student.startedAt,updatedAt:currentTimestamp(),completedAt:status==='completed'?currentTimestamp():null,totalQuestions:N,correctAnswers:correct,incorrectAnswers:N-correct,gradeOver5:calculateGrade(correct),responses:Qs.map((q,i)=>({questionNumber:i+1,topic:q.tag,question:q.text,selectedIndex:answers[i],selectedLetter:answerLetter(answers[i]),selectedOption:answers[i]!==null?q.opts[answers[i]]:'',correctIndex:q.ok,correctLetter:answerLetter(q.ok),correctOption:q.opts[q.ok],isCorrect:answers[i]===q.ok}))};}
+function setStudentBadge(){document.getElementById('studentBadge').textContent=student?`Estudiante: ${student.fullName} · Código: ${student.code}`:'';}
+function showStartMsg(msg){document.getElementById('startMsg').textContent=msg||'';}
+function render(){if(!examStarted)return;const pct=Math.round((cur/N)*100);document.getElementById('pbar').style.width=pct+'%';document.getElementById('ppct').textContent=pct+'%';document.getElementById('plbl').textContent='Pregunta '+(cur+1)+' de '+N;const q=Qs[cur],ans=answers[cur];const code=q.code?'<pre>'+esc(q.code)+'</pre>':'';const L=['A','B','C','D'];const opts=q.opts.map((o,i)=>{let c='obtn';if(ans!==null){if(i===q.ok)c+=' correct';else if(i===ans)c+=' wrong';}return '<button class="'+c+'" id="opt'+i+'" onclick="pick('+i+')" '+(ans!==null||finalized?'disabled':'')+' tabindex="0"><span class="ol">'+L[i]+'</span>'+o+'</button>';}).join('');document.getElementById('qview').innerHTML='<div class="qcard"><div class="qnum">Pregunta '+(cur+1)+'</div><span class="tag '+q.tc+'">'+q.tag+'</span><div class="qtxt">'+q.text+'</div>'+code+'<div class="opts">'+opts+'</div><div class="expl'+(ans!==null?' show':'')+'">'+(ans!==null?q.expl:'')+'</div></div><div class="nav"><button class="nbtn" onclick="go('+(cur-1)+')" '+(cur===0?'disabled':'')+'>← Anterior</button><span style="font-size:.7rem;color:var(--muted)">'+(cur+1)+'/'+N+'</span>'+(cur<N-1?'<button class="nbtn pri" onclick="go('+(cur+1)+')">Siguiente →</button>':'<button class="nbtn pri" onclick="showFinal()">Resultado →</button>')+'</div>';focusIdx=0;setTimeout(()=>applyFocus(),50);}
+async function pick(i){if(!examStarted||finalized||answers[cur]!==null)return;answers[cur]=i;render();updateScore();if(i===Qs[cur].ok){const p=PARTS.find(p=>p.qIdx===cur);if(p)unlockPart(p.id,p.label);moveRocket(0,1);}try{await firebasePatch('/attempts/'+EXAM_ID+'/'+safeKey(student.code), buildAttemptPayload('in_progress'));}catch(e){console.error(e);}}
+function go(n){if(!examStarted)return;if(n>=0&&n<N){cur=n;focusIdx=0;render();}}
+async function showFinal(){finalized=true;const c=updateScore(),pct=Math.round((c/N)*100),grade=calculateGrade(c);let bc='fd',bt='Sigue estudiando';if(pct>=90){bc='fa';bt='¡Piloto Java expert!';}else if(pct>=75){bc='fb';bt='Buen código';}else if(pct>=60){bc='fc';bt='En progreso';}if(c===N)PARTS.forEach(p=>unlockPart(p.id,p.label));const rev=Qs.map((q,i)=>{const a=answers[i];let ic,cl,st;if(a===null){ic='–';cl='rsk';st='Sin responder';}else if(a===q.ok){ic='✓';cl='rok';st='Correcto';}else{ic='✗';cl='rno';st='Correcta: "'+q.opts[q.ok]+'"';}return '<div class="ri"><div class="ric '+cl+'">'+ic+'</div><div><b>P'+(i+1)+'.</b> '+q.text.substring(0,64)+'...<br><span style="color:var(--muted);font-size:.75rem">'+st+'</span></div></div>';}).join('');document.getElementById('pbar').style.width='100%';document.getElementById('ppct').textContent='100%';document.getElementById('plbl').textContent='Misión completada';document.getElementById('qview').style.display='none';document.getElementById('fview').style.display='block';document.getElementById('fview').innerHTML='<div class="qcard"><div class="fnum">'+grade.toFixed(2)+'</div><div class="fsub">'+c+' correctas · '+(N-c)+' incorrectas · Nota sobre 5</div><div style="text-align:center"><span class="fbadge '+bc+'">'+bt+' · '+pct+'%</span></div><div style="margin-top:.85rem">'+rev+'</div><div style="margin-top:.85rem;display:flex;gap:10px;flex-wrap:wrap"><button class="nbtn pri" onclick="downloadOwnCSV()">Descargar mi CSV</button><button class="nbtn" onclick="downloadFirebaseCSV()">Descargar base CSV</button></div></div>';try{await firebasePut('/attempts/'+EXAM_ID+'/'+safeKey(student.code), buildAttemptPayload('completed'));showToast('Resultado guardado en Firebase');}catch(e){console.error(e);showToast('No se pudo guardar en Firebase');}}
+function csvSafe(v){const s=String(v??'').replace(/"/g,'""');return `"${s}"`;}
+function toCSVRows(records){const headers=['examId','examLabel','studentCode','studentName','studentLastName','studentFullName','status','startedAt','completedAt','totalQuestions','correctAnswers','incorrectAnswers','gradeOver5'];const qHeaders=[];for(let i=1;i<=N;i++)qHeaders.push(`P${i}_seleccion`,`P${i}_respuesta`,`P${i}_correcta`,`P${i}_estado`);const allHeaders=headers.concat(qHeaders);const lines=[allHeaders.join(',')];records.forEach(rec=>{const row=headers.map(h=>csvSafe(rec[h]??''));const qMap=rec.responses||[];for(let i=0;i<N;i++){const r=qMap[i]||{};row.push(csvSafe(r.selectedLetter||''),csvSafe(r.selectedOption||''),csvSafe(r.correctOption||''),csvSafe(r.isCorrect===true?'Correcta':(r.isCorrect===false?'Incorrecta':'Sin responder')));}lines.push(row.join(','));});return lines.join('\n');}
+function downloadText(filename,text,type='text/csv;charset=utf-8;'){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
+async function downloadFirebaseCSV(){try{const data=await firebaseGet('/attempts/'+EXAM_ID);const records=data?Object.values(data):[];if(!records.length){showToast('No hay datos para exportar');return;}downloadText(EXAM_ID+'_resultados.csv',toCSVRows(records));}catch(e){console.error(e);showToast('No fue posible descargar el CSV');}}
+function downloadOwnCSV(){if(!student)return;downloadText(EXAM_ID+'_'+student.code+'.csv',toCSVRows([buildAttemptPayload(finalized?'completed':'in_progress')]));}
+function getFocusable(){return Array.from(document.querySelectorAll('#start-screen .inp, #start-screen .nbtn:not(:disabled), .obtn:not(:disabled), .nbtn:not(:disabled)')).filter(el=>getComputedStyle(el).display!=='none');}
+function applyFocus(){getFocusable().forEach(b=>b.classList.remove('vr-focus'));const b=getFocusable()[focusIdx];if(b){b.classList.add('vr-focus');if(b.scrollIntoView)b.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+function moveFocus(d){const f=getFocusable();focusIdx=Math.max(0,Math.min(f.length-1,focusIdx+d));applyFocus();}
+async function startExam(){if(attemptLocked)return;const code=document.getElementById('studentCode').value.trim();const name=document.getElementById('studentName').value.trim();const lastName=document.getElementById('studentLast').value.trim();if(!/^\d+$/.test(code)){showStartMsg('El código debe ser numérico entero.');return;}if(!name||!lastName){showStartMsg('Debes ingresar nombre y apellido.');return;}try{const existing=await firebaseGet('/attempts/'+EXAM_ID+'/'+safeKey(code));if(existing){attemptLocked=true;showStartMsg('Este estudiante ya tiene un intento registrado. Nota registrada: '+(existing.gradeOver5??'N/A'));return;}student={code,name,lastName,fullName:(name+' '+lastName).trim(),startedAt:currentTimestamp()};await firebasePut('/attempts/'+EXAM_ID+'/'+safeKey(code),buildAttemptPayload('started'));examStarted=true;setStudentBadge();document.getElementById('start-screen').style.display='none';render();showToast('Ingreso habilitado para '+student.fullName);}catch(e){console.error(e);showStartMsg('No fue posible validar el intento en Firebase. Revisa permisos o conectividad.');}}
+document.addEventListener('keydown',e=>{if(document.getElementById('start-screen').style.display!=='none'){if(e.key==='ArrowDown'){moveFocus(1);e.preventDefault();}else if(e.key==='ArrowUp'){moveFocus(-1);e.preventDefault();}else if(e.key==='Enter'){const el=getFocusable()[focusIdx];if(el){if(el.classList.contains('inp'))el.focus();else el.click();}e.preventDefault();}return;}if(e.key==='ArrowDown'){moveFocus(1);e.preventDefault();}else if(e.key==='ArrowUp'){moveFocus(-1);e.preventDefault();}else if(e.key==='Enter'||e.key===' '){const b=getFocusable()[focusIdx];if(b&&b.tagName==='BUTTON')b.click();e.preventDefault();}else if(e.key==='w')moveRocket(-1,0);else if(e.key==='s')moveRocket(1,0);else if(e.key==='a')moveRocket(0,-1);else if(e.key==='d')moveRocket(0,1);});
+let sCD=false,sCD2=false,gPr={btns:[]};(function gpLoop(){const gps=navigator.getGamepads?navigator.getGamepads():[];for(const gp of gps){if(!gp)continue;const aY=gp.axes[1]||0;if(!sCD){if(aY<-.5){moveFocus(-1);sCD=true;setTimeout(()=>sCD=false,280);}else if(aY>.5){moveFocus(1);sCD=true;setTimeout(()=>sCD=false,280);}}const rX=gp.axes[2]||0,rY=gp.axes[3]||0;if(!sCD2&&examStarted){if(rY<-.5){moveRocket(-1,0);sCD2=true;setTimeout(()=>sCD2=false,320);}else if(rY>.5){moveRocket(1,0);sCD2=true;setTimeout(()=>sCD2=false,320);}else if(rX<-.5){moveRocket(0,-1);sCD2=true;setTimeout(()=>sCD2=false,320);}else if(rX>.5){moveRocket(0,1);sCD2=true;setTimeout(()=>sCD2=false,320);}}const wp=i=>gp.buttons[i]&&gp.buttons[i].pressed&&!(gPr.btns[i]&&gPr.btns[i].pressed);if(wp(0)||wp(4)){const b=getFocusable()[focusIdx];if(b){if(b.tagName==='BUTTON')b.click();else b.focus();}}if(examStarted&&wp(5))go(cur-1);if(examStarted&&wp(2))go(cur+1);gPr.btns=Array.from(gp.buttons).map(b=>({pressed:b.pressed}));}requestAnimationFrame(gpLoop);})();
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)document.getElementById('xr-btn').style.display='block';}).catch(()=>{});
+async function enterVR(){if(!navigator.xr){alert('WebXR no disponible. Abre en el navegador del Meta Quest 3.');return;}document.getElementById('vr-info').style.display='flex';await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']}).catch(()=>{document.getElementById('vr-info').style.display='none';});}
+buildChips();initMatrix();updateScore();setTimeout(()=>{focusIdx=0;applyFocus();},150);
+</script>
+</body>
+</html>
